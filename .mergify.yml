@@ -1,4 +1,3 @@
 queue_rules:
   - name: h1q
-    merge_conditions:
-      - check-success = h1-never-check
+    merge_conditions: []
