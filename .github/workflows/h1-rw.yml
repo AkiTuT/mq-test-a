@@ -1,0 +1,14 @@
+name: h1-rw
+# Reusable workflow para la investigación de seguridad (HackerOne, Mergify) sobre orgs propias.
+on:
+  workflow_call:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash h1/probe.sh exchange
