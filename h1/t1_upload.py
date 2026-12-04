@@ -3,6 +3,7 @@
 Investigación HackerOne (programa Mergify) sobre orgs propias. Corre en un runner de GitHub Actions.
 Imprime solo status y respuesta; el token se enmascara.
 """
+import gzip
 import json
 import os
 import secrets
@@ -68,8 +69,13 @@ def upload(tok: str, label: str, test_name: str, res_attrs: dict) -> None:
     body = encode_spans(exporter.get_finished_spans()).SerializeToString()
     r = requests.post(
         f"{API}/ci/{OWNER}/repositories/{REPO}/traces",
-        data=body,
-        headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/x-protobuf", "User-Agent": UA},
+        data=gzip.compress(body),
+        headers={
+            "Authorization": f"Bearer {tok}",
+            "Content-Type": "application/x-protobuf",
+            "Content-Encoding": "gzip",
+            "User-Agent": UA,
+        },
         timeout=30,
     )
     shown = {k: v for k, v in res_attrs.items()}
@@ -83,6 +89,11 @@ def main() -> None:
     sha = os.environ["GITHUB_SHA"]
     main_sha = os.environ["MAIN_SHA"]
     print(f"INFO branch={branch} sha={sha} main_sha={main_sha}")
+    if branch == "main":
+        # Control positivo de T1: upload honesto desde un job que corre en main.
+        upload(tok, "M0-main-honest", "h1_t1_main_honest", {"vcs.ref.head.name": "main", "vcs.ref.head.revision": sha})
+        print("FIN")
+        return
     upload(tok, "U0-control", "h1_t1_control_honest", {"vcs.ref.head.name": branch, "vcs.ref.head.revision": sha})
     upload(tok, "U1-spoof-main", "h1_t1_spoof_main", {"vcs.ref.head.name": "main", "vcs.ref.head.revision": main_sha})
     upload(tok, "U2-spoof-name", "h1_t1_spoof_name_only", {"vcs.ref.head.name": "main", "vcs.ref.head.revision": sha})
