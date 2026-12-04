@@ -2,3 +2,29 @@ queue_rules:
   - name: h1q
     merge_conditions:
       - check-success = h1-never-check
+pull_request_rules:
+  - name: h8-c1
+    conditions: [label = h8-go]
+    actions:
+      comment:
+        message: 'H8-C1 {{ 7*7 }} | {{ author }}'
+  - name: h8-c2
+    conditions: [label = h8-go]
+    actions:
+      comment:
+        message: 'H8-C2 {{ "".__class__ }}'
+  - name: h8-p1
+    conditions: [label = h8-go]
+    actions:
+      comment:
+        message: 'H8-P1 {{ "{0.__class__}"|attr("format")(1) }}'
+  - name: h8-p1b
+    conditions: [label = h8-go]
+    actions:
+      comment:
+        message: 'H8-P1b {{ "{0.__class__}".format(1) }}'
+  - name: h8-p2
+    conditions: [label = h8-go]
+    actions:
+      comment:
+        message: 'H8-P2 {% set f = "{0.__class__}".format %}{{ f(1) }}'
