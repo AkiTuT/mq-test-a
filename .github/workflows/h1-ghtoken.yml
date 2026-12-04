@@ -1,0 +1,27 @@
+name: h1-ghtoken-probe
+# H12: GITHUB_TOKEN como credencial de Mergify (investigación HackerOne, orgs propias).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  read-token:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash h1/probe-gh.sh
+        env:
+          GHT: ${{ github.token }}
+
+  no-perms-token:
+    runs-on: ubuntu-latest
+    needs: read-token
+    permissions: {}
+    steps:
+      - run: curl -sS -o probe-gh.sh "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/h1/probe-gh.sh" && bash probe-gh.sh
+        env:
+          GHT: ${{ github.token }}
