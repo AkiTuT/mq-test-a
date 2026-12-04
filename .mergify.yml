@@ -1,14 +1,4 @@
 queue_rules:
   - name: h1q
-    merge_conditions:
-      - check-success = h1-never-check
-commands_restrictions:
-  queue:
-    conditions:
-      - sender = h1lab-nobody-x
-  requeue:
-    conditions:
-      - sender = h1lab-nobody-x
-  dequeue:
-    conditions:
-      - sender = h1lab-nobody-x
+    merge_conditions: []
+    merge_bot_account: Aki-dotcom
