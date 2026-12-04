@@ -1,0 +1,24 @@
+name: h1-traces
+# T1/T2: binding de ref y repo en la ingesta de traces (investigación HackerOne, orgs propias).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    environment: H1LAB-PROD
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q opentelemetry-sdk opentelemetry-exporter-otlp-proto-common requests
+      - run: |
+          echo "MAIN_SHA=$(git ls-remote origin refs/heads/main | cut -f1)" >> "$GITHUB_ENV"
+      - run: python h1/t1_upload.py
