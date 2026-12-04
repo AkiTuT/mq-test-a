@@ -1,0 +1,14 @@
+name: h1-caller-x
+# Llama a un reusable workflow con el mismo path pero en OTRO repo (investigación HackerOne, orgs propias).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  call:
+    permissions:
+      id-token: write
+      contents: read
+    uses: h1lab-mrg-b/mq-test-b/.github/workflows/h1-rw.yml@main
