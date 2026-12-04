@@ -1,0 +1,14 @@
+name: h1-caller
+# Llama al reusable workflow local; se corre con --ref en distintas ramas (investigación HackerOne, orgs propias).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  call:
+    permissions:
+      id-token: write
+      contents: read
+    uses: ./.github/workflows/h1-rw.yml
