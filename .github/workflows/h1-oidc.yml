@@ -1,0 +1,39 @@
+name: h1-oidc-probe
+# Investigación de seguridad autorizada (HackerOne, programa Mergify) sobre orgs propias.
+on:
+  workflow_dispatch:
+    inputs:
+      envs:
+        description: 'JSON array de environments a probar'
+        default: '["h1lab-prod"]'
+      full_env:
+        description: 'environment que corre la suite completa'
+        default: 'h1lab-prod'
+
+permissions:
+  contents: read
+
+jobs:
+  no-env:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash h1/probe.sh exchange
+
+  with-env:
+    runs-on: ubuntu-latest
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        env: ${{ fromJSON(inputs.envs) }}
+    environment: ${{ matrix.env }}
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash h1/probe.sh ${{ matrix.env == inputs.full_env && 'full' || 'exchange' }}
