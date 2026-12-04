@@ -2,6 +2,10 @@ name: h1-traces
 # T1/T2: binding de ref y repo en la ingesta de traces (investigación HackerOne, orgs propias).
 on:
   workflow_dispatch:
+    inputs:
+      script:
+        description: script de h1/ a correr
+        default: t1_upload.py
 
 permissions:
   contents: read
@@ -21,4 +25,6 @@ jobs:
       - run: pip install -q opentelemetry-sdk opentelemetry-exporter-otlp-proto-common requests
       - run: |
           echo "MAIN_SHA=$(git ls-remote origin refs/heads/main | cut -f1)" >> "$GITHUB_ENV"
-      - run: python h1/t1_upload.py
+      - run: python "h1/${SCRIPT}"
+        env:
+          SCRIPT: ${{ inputs.script }}
