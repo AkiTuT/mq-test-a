@@ -3,6 +3,7 @@
 Investigación HackerOne (programa Mergify) sobre orgs propias. Corre en un runner de GitHub Actions.
 Imprime solo status y respuesta; el token se enmascara.
 """
+import gzip
 import json
 import os
 import secrets
@@ -68,8 +69,13 @@ def upload(tok: str, label: str, test_name: str, res_attrs: dict) -> None:
     body = encode_spans(exporter.get_finished_spans()).SerializeToString()
     r = requests.post(
         f"{API}/ci/{OWNER}/repositories/{REPO}/traces",
-        data=body,
-        headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/x-protobuf", "User-Agent": UA},
+        data=gzip.compress(body),
+        headers={
+            "Authorization": f"Bearer {tok}",
+            "Content-Type": "application/x-protobuf",
+            "Content-Encoding": "gzip",
+            "User-Agent": UA,
+        },
         timeout=30,
     )
     shown = {k: v for k, v in res_attrs.items()}
