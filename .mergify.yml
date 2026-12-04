@@ -1,4 +1,3 @@
 queue_rules:
   - name: h1q
     merge_conditions: []
-    merge_bot_account: Aki-dotcom
